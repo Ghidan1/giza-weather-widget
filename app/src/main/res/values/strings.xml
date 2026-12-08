@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">طقس الجيزة</string>
+    <string name="widget_label">طقس الجيزة</string>
+    <string name="widget_description">درجة الحرارة الحالية وحالة الطقس في الجيزة</string>
+</resources>

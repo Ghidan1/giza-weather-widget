@@ -1,0 +1,9 @@
+# Tasbih — local / generated files
+*.apk
+*.aab
+local.properties
+.idea/
+*.iml
+build/
+.gradle/
+captures/
