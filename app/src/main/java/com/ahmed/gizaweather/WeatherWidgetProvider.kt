@@ -49,14 +49,17 @@ class WeatherWidgetProvider : AppWidgetProvider() {
             )
             if (ids.isEmpty()) return
             val snapshot = WeatherRepository(context).cached()
+            val cityName = snapshot?.cityName
+                ?: WeatherRepository(context).currentCity().nameAr
             ids.forEach { id ->
-                manager.updateAppWidget(id, buildViews(context, snapshot))
+                manager.updateAppWidget(id, buildViews(context, snapshot, cityName))
             }
         }
 
         private fun buildViews(
             context: Context,
             snapshot: com.ahmed.gizaweather.data.WeatherSnapshot?,
+            cityName: String,
         ): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_giza_weather)
 
@@ -76,6 +79,25 @@ class WeatherWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             views.setOnClickPendingIntent(R.id.widget_refresh, refresh)
+
+            views.setTextViewText(R.id.widget_city, cityName)
+
+            // RemoteViews cannot run continuous animation, so the widget's
+            // background tint and icon change with the condition instead —
+            // the full animation lives in the app screen.
+            val kind = snapshot?.let { conditionKind(it.weatherCode) }
+            val bgRes = when (kind) {
+                com.ahmed.gizaweather.data.ConditionKind.SUNNY -> R.drawable.widget_bg_sunny
+                com.ahmed.gizaweather.data.ConditionKind.PARTLY -> R.drawable.widget_bg_partly
+                com.ahmed.gizaweather.data.ConditionKind.CLOUDY -> R.drawable.widget_bg_cloudy
+                com.ahmed.gizaweather.data.ConditionKind.FOG -> R.drawable.widget_bg_fog
+                com.ahmed.gizaweather.data.ConditionKind.DRIZZLE,
+                com.ahmed.gizaweather.data.ConditionKind.RAIN -> R.drawable.widget_bg_rain
+                com.ahmed.gizaweather.data.ConditionKind.SNOW -> R.drawable.widget_bg_snow
+                com.ahmed.gizaweather.data.ConditionKind.STORM -> R.drawable.widget_bg_storm
+                null -> R.drawable.widget_background
+            }
+            views.setInt(R.id.widget_root, "setBackgroundResource", bgRes)
 
             if (snapshot == null) {
                 views.setTextViewText(R.id.widget_temp, "--°")

@@ -3,8 +3,12 @@ package com.ahmed.gizaweather
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.ahmed.gizaweather.data.City
 import com.ahmed.gizaweather.data.WeatherRepository
 import com.ahmed.gizaweather.data.WeatherSnapshot
+import com.ahmed.gizaweather.data.egyptianCities
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +26,20 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private val _state = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
     val state: StateFlow<WeatherUiState> = _state.asStateFlow()
+
+    private val _city = MutableStateFlow(repository.currentCity())
+    val city: StateFlow<City> = _city.asStateFlow()
+
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _searchResults = MutableStateFlow(egyptianCities)
+    val searchResults: StateFlow<List<City>> = _searchResults.asStateFlow()
+
+    private val _searching = MutableStateFlow(false)
+    val searching: StateFlow<Boolean> = _searching.asStateFlow()
+
+    private var searchJob: Job? = null
 
     init {
         // Show the cached reading immediately, then refresh in the background.
@@ -51,5 +69,36 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+    }
+
+    /** User picked a new city: persist it, then fetch its weather. */
+    fun selectCity(newCity: City) {
+        repository.saveCity(newCity)
+        _city.value = newCity
+        refresh()
+    }
+
+    /** City-picker search: Egyptian list instantly, then worldwide results. */
+    fun onSearchQueryChange(query: String) {
+        _searchQuery.value = query
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            if (query.isBlank()) {
+                _searchResults.value = egyptianCities
+                _searching.value = false
+                return@launch
+            }
+            delay(400)
+            _searching.value = true
+            _searchResults.value = repository.searchCities(query)
+            _searching.value = false
+        }
+    }
+
+    fun resetSearch() {
+        searchJob?.cancel()
+        _searchQuery.value = ""
+        _searchResults.value = egyptianCities
+        _searching.value = false
     }
 }

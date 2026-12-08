@@ -1,7 +1,8 @@
 package com.ahmed.gizaweather.data
 
-/** One weather snapshot for Giza. */
+/** One weather snapshot for the selected city. */
 data class WeatherSnapshot(
+    val cityName: String,
     val temperature: Double,
     val weatherCode: Int,
     val windSpeed: Double,

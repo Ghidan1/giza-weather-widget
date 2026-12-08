@@ -26,7 +26,7 @@
         <receiver
             android:name=".WeatherWidgetProvider"
             android:exported="true"
-            android:label="طقس الجيزة">
+            android:label="طقس">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.ahmed.gizaweather.ACTION_REFRESH_WIDGET" />
